@@ -1,1 +1,282 @@
-大家好，我是ORSINO。
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>認識人體八大系統</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #f1f6fa;
+  color: #263747;
+}
+header {
+  background: linear-gradient(120deg,#2879a8,#65b9c5);
+  color: white;
+  text-align: center;
+  padding: 38px 15px;
+}
+header h1 { margin: 0 0 12px; font-size: 32px; }
+header p { margin: 0; }
+main { max-width: 1100px; margin: auto; padding: 25px 18px; }
+.intro {
+  background: white; padding: 20px;
+  border-radius: 14px; margin-bottom: 25px;
+  line-height: 1.8;
+}
+h2 { color: #2879a8; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 16px;
+}
+.system {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: .2s;
+}
+.system:hover {
+  transform: translateY(-4px);
+  border-color: #65b9c5;
+  box-shadow: 0 5px 15px #0001;
+}
+.emoji { font-size: 38px; }
+.system h3 { margin: 10px 0; }
+.system p { color: #667784; line-height: 1.6; }
+button {
+  background: #2879a8; color: white;
+  border: 0; padding: 11px 20px;
+  border-radius: 8px; cursor: pointer;
+  font-size: 15px;
+}
+button:hover { background: #175b82; }
+.detail {
+  display: none;
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  margin-top: 22px;
+  line-height: 1.9;
+  border-left: 5px solid #65b9c5;
+}
+.detail.show { display: block; }
+.quiz {
+  background: #e1f0f4;
+  padding: 25px;
+  margin-top: 35px;
+  border-radius: 14px;
+}
+#result { font-weight: bold; margin-top: 15px; }
+footer {
+  text-align: center; padding: 25px;
+  color: #71818d;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧍 認識人體八大系統</h1>
+  <p>探索人體的奧妙，了解身體如何一起運作！</p>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>人體是如何運作的？</h2>
+    人體就像一座精密的工廠，由許多器官組成。
+    不同器官各有工作，並組成不同的系統。
+    這些系統互相合作，讓我們能夠呼吸、活動、
+    消化食物、思考及維持生命。
+    <br><br>
+    點選下面的系統卡片，認識它們的功能吧！
+  </section>
+
+  <h2>🔍 人體八大系統</h2>
+  <div class="grid" id="systems"></div>
+
+  <section class="detail" id="detail">
+    <h2 id="detailTitle"></h2>
+    <p id="detailContent"></p>
+    <button onclick="closeDetail()">關閉介紹</button>
+  </section>
+
+  <section class="quiz">
+    <h2>🧠 人體小測驗</h2>
+    <p id="question"></p>
+    <div id="answers"></div>
+    <p id="result"></p>
+    <button onclick="nextQuestion()">下一題</button>
+  </section>
+</main>
+
+<footer>認識人體 · 探索生命科學</footer>
+
+<script>
+const data = [
+{
+ icon:"🦴", name:"骨骼系統",
+ short:"支撐身體，保護重要器官。",
+ content:"主要器官：骨骼、關節。<br>主要功能：支撐身體、保護大腦與內臟，並與肌肉合作，讓身體可以活動。骨髓也參與血球製造。"
+},
+{
+ icon:"💪", name:"肌肉系統",
+ short:"幫助身體移動與維持姿勢。",
+ content:"主要器官：骨骼肌、平滑肌、心肌。<br>主要功能：透過肌肉收縮產生動作，也幫助維持姿勢。心肌負責推動血液，平滑肌則協助內臟運作。"
+},
+{
+ icon:"❤️", name:"循環系統",
+ short:"將血液和養分運送到全身。",
+ content:"主要器官：心臟、血管、血液。<br>主要功能：將氧氣與養分送到身體各處，並運送二氧化碳及其他代謝廢物。"
+},
+{
+ icon:"🫁", name:"呼吸系統",
+ short:"吸收氧氣，排出二氧化碳。",
+ content:"主要器官：鼻腔、氣管、支氣管、肺臟。<br>主要功能：讓身體吸入氧氣，並將血液中的二氧化碳排出體外。"
+},
+{
+ icon:"🍎", name:"消化系統",
+ short:"分解食物，吸收身體需要的養分。",
+ content:"主要器官：口腔、食道、胃、小腸、大腸、肝臟、胰臟。<br>主要功能：將食物分解成身體可以吸收的養分，並排出未消化的殘渣。"
+},
+{
+ icon:"🧠", name:"神經系統",
+ short:"接收訊息，控制身體活動。",
+ content:"主要器官：大腦、脊髓、周邊神經。<br>主要功能：接收外界與身體內部的訊息，協調動作、感覺、記憶與思考。"
+},
+{
+ icon:"🛡️", name:"免疫系統",
+ short:"抵抗病原體，保護身體健康。",
+ content:"主要器官與組織：白血球、淋巴結、脾臟、骨髓等。<br>主要功能：辨認並抵抗病毒、細菌等病原體，協助身體防禦疾病。"
+},
+{
+ icon:"🚰", name:"泌尿系統",
+ short:"過濾血液，製造及排出尿液。",
+ content:"主要器官：腎臟、輸尿管、膀胱、尿道。<br>主要功能：過濾血液中的代謝廢物，形成尿液，並調節身體的水分與電解質平衡。"
+}
+];
+
+const container = document.getElementById("systems");
+
+data.forEach((item,index)=>{
+  const card = document.createElement("div");
+  card.className = "system";
+  card.innerHTML = `
+    <div class="emoji">${item.icon}</div>
+    <h3>${item.name}</h3>
+    <p>${item.short}</p>
+    <button>了解更多</button>
+  `;
+  card.onclick = ()=>showDetail(index);
+  container.appendChild(card);
+});
+
+function showDetail(index){
+  const item = data[index];
+  document.getElementById("detailTitle").textContent =
+    item.icon+" "+item.name;
+  document.getElementById("detailContent").innerHTML =
+    item.content;
+  document.getElementById("detail").classList.add("show");
+  document.getElementById("detail").scrollIntoView({
+    behavior:"smooth",block:"nearest"
+  });
+}
+
+function closeDetail(){
+  document.getElementById("detail").classList.remove("show");
+}
+
+// 人體小測驗
+const questions = [
+ {
+  q:"哪一個系統負責將氧氣運送到全身？",
+  a:["消化系統","循環系統","骨骼系統"],
+  correct:1
+ },
+ {
+  q:"人體主要在哪個器官進行氣體交換？",
+  a:["肺臟","胃","腎臟"],
+  correct:0
+ },
+ {
+  q:"哪一個器官是神經系統的重要控制中心？",
+  a:["心臟","肝臟","大腦"],
+  correct:2
+ },
+ {
+  q:"哪個系統負責分解食物、吸收養分？",
+  a:["消化系統","呼吸系統","免疫系統"],
+  correct:0
+ }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion(){
+  const q = questions[current];
+  document.getElementById("question").textContent =
+    `第 ${current+1} 題：${q.q}`;
+  document.getElementById("result").textContent = "";
+  document.getElementById("answers").innerHTML = "";
+  answered = false;
+
+  q.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.style.margin = "5px";
+    btn.onclick = ()=>{
+      if(answered) return;
+      answered = true;
+      if(index === q.correct){
+        score++;
+        document.getElementById("result").textContent =
+          "🎉 答對了！";
+      }else{
+        document.getElementById("result").textContent =
+          "再接再厲！正確答案是："+q.a[q.correct];
+      }
+    };
+    document.getElementById("answers").appendChild(btn);
+  });
+}
+
+function nextQuestion(){
+  if(current < questions.length-1){
+    current++;
+    loadQuestion();
+  }else{
+    document.getElementById("question").textContent =
+      "🎓 測驗完成！";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("result").textContent =
+      `你答對了 ${score} / ${questions.length} 題！`;
+    current = -1;
+  }
+
+  if(current === -1){
+    score = 0;
+    current = 0;
+    document.querySelector(".quiz button").textContent = "重新測驗";
+    document.querySelector(".quiz button").onclick = ()=>{
+      current = 0;
+      score = 0;
+      document.querySelector(".quiz button").textContent = "下一題";
+      document.querySelector(".quiz button").onclick = nextQuestion;
+      loadQuestion();
+    };
+  }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
+
